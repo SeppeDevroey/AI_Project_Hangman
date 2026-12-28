@@ -1,0 +1,13 @@
+## For who
+
+Its for myself to have my own small game to play when im bored or add stuff when i feel like it and experiment with it.
+
+
+
+
+## rules of the HANGMAN game 
+- 6 lives, each time the player guesses a letter wrong they'll lose 1 live, when the counter reaches 0 you lose.
+- The round is won after the word has been guessed
+- Each letter in a word is worth 10 points when the word is guessed correctly.
+- If the word is guessed with no wrong guesses the player gets 50 bonus points. 
+- Words can only contain the letters A-Z, capital and non capital letters are equal. 
