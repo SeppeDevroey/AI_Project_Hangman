@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman </title>
+    <ref rel="stylesheet" href="style.css">
+</head>
+<header>
+    <h1>Hangman Game</h1>
+     <nav>
+      <a href="#game">Game</a>
+      <a href="#words">Words</a>
+      <a href="#scores">Highscores</a>
+    </nav>
+</header>
+
+<main>
+    <section id="game">
+        <h2>Hangman</h2>
+        <p>Guess the word by selecting letters. You have a limited number of incorrect guesses before the game is over.</p>
+        <p id="masked-word" aria-live="polite"></p>
+      <p id="mistakes"></p>
+      <div id="letters"></div>
+        <!-- Game interface will go here -->
+    </section>
+
+    <section id="words">
+        <h2>Word List</h2>
+        <p>Here are some words you can guess in the game:</p>
+        <ul>
+            <li>Example Word 1</li>
+            <li>Example Word 2</li>
+            <li>Example Word 3</li>
+            <!-- More words can be added here -->
+        </ul>
+    </section>
+
+    <section id="scores">
+        <h2>Highscores</h2>
+        <p>Check out your highscores!</p>
+             <ol id="score-list"></ol>
+        <!-- Highscore table will go here -->
+    </section>
+</main>
+
+<script type="module" src="./ui.js"></script>
+<body>
+    
+</body>
+</html>
