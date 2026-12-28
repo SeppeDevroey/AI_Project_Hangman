@@ -11,6 +11,7 @@ import {
 const fiveWrong = ["B", "D", "E", "F", "G"];
 const sixWrong = [...fiveWrong, "H"];
 
+// Losing requires reaching the maximum of 6 incorrect guesses.
 describe("losing", () => {
   it("is not lost after 5 mistakes", () => {
     expect(isLost("CAT", fiveWrong)).toBe(false);
@@ -21,6 +22,7 @@ describe("losing", () => {
   });
 });
 
+// Winning requires guessing every letter in the word.
 describe("winning", () => {
   it("is won when every letter is guessed", () => {
     expect(isWon("cat", ["C", "A", "T"])).toBe(true);
@@ -31,6 +33,7 @@ describe("winning", () => {
   });
 });
 
+// Scores reward each letter on a win and add a flawless-win bonus.
 describe("score", () => {
   it("gives 10 points per letter", () => {
     expect(calculateScore("CAT", ["B", "C", "A", "T"])).toBe(30);
@@ -46,6 +49,7 @@ describe("score", () => {
   });
 });
 
+// Guesses must be valid, unique, and made before the game ends; only guessed letters are shown.
 describe("guessing", () => {
   it("counts a repeated letter only once", () => {
     const guesses = addGuess("CAT", addGuess("CAT", [], "b"), "B");

@@ -15,19 +15,23 @@ export function addGuess(word, guesses, letter) {
   return [...guesses, upper];
 }
 
+// Counts guessed letters that do not appear in the word.
 export function countMistakes(word, guesses) {
   const upperWord = word.toUpperCase();
   return guesses.filter((letter) => !upperWord.includes(letter)).length;
 }
 
+// Checks whether every letter in the word has been guessed.
 export function isWon(word, guesses) {
   return [...word.toUpperCase()].every((letter) => guesses.includes(letter));
 }
 
+// Checks whether the number of incorrect guesses has reached the limit.
 export function isLost(word, guesses) {
   return countMistakes(word, guesses) >= MAX_MISTAKES;
 }
 
+// Checks whether the game has been won or lost.
 export function isGameOver(word, guesses) {
   return isWon(word, guesses) || isLost(word, guesses);
 }
@@ -39,6 +43,7 @@ export function maskWord(word, guesses) {
     .join(" ");
 }
 
+// Calculates points for a win, including a bonus for a mistake-free game.
 export function calculateScore(word, guesses) {
   if (!isWon(word, guesses) || isLost(word, guesses)) {
     return 0;
