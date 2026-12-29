@@ -11,3 +11,4 @@ Its for myself to have my own small game to play when im bored or add stuff when
 - Each letter in a word is worth 10 points when the word is guessed correctly.
 - If the word is guessed with no wrong guesses the player gets 50 bonus points. 
 - Words can only contain the letters A-Z, capital and non capital letters are equal. 
+- A letter that is already guessed doesnt count.
