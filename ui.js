@@ -1,9 +1,10 @@
-import { addGuess, countMistakes, isGameOver, maskWord, MAX_MISTAKES } from "./rules.js";
+import { addGuess, countMistakes, isWon, maskWord, MAX_MISTAKES } from "./rules.js";
 
 // Temporary word, until storage.js provides the word list.
 const word = "HANGMAN";
 let guesses = [];
-let pendingLetter = "";
+let pendingGuess = "";
+let wrongWordGuesses = 0;
 
 const maskedWord = document.querySelector("#masked-word");
 const mistakes = document.querySelector("#mistakes");
@@ -11,61 +12,120 @@ const letters = document.querySelector("#letters");
 const letterInput = document.querySelector("#letter-input");
 const pendingLetterDisplay = document.querySelector("#pending-letter");
 
+// Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
   maskedWord.textContent = maskWord(word, guesses);
-  mistakes.textContent = `Fouten: ${countMistakes(word, guesses)} van ${MAX_MISTAKES}`;
-  pendingLetterDisplay.textContent = pendingLetter
-    ? `Selected: ${pendingLetter}. Press Enter to guess.`
-    : "Type a letter, then press Enter to guess.";
+  mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
+  pendingLetterDisplay.textContent = pendingGuess
+    ? `Selected: ${pendingGuess}. Press Enter to guess.`
+    : "Type a letter or word, then press Enter to guess.";
 
+  // Disable each letter button after it is guessed or when the round ends.
   for (const button of letters.children) {
-    button.disabled = guesses.includes(button.textContent) || isGameOver(word, guesses);
+    button.disabled = guesses.includes(button.textContent) || isRoundOver();
   }
-  letterInput.disabled = isGameOver(word, guesses);
+  letterInput.disabled = isRoundOver();
 }
 
-function guessLetter(letter) {
-  pendingLetter = "";
-  letterInput.value = "";
-  guesses = addGuess(word, guesses, letter);
+// Checks whether the player has won or used all allowed mistakes.
+function isRoundOver() {
+  return isWon(word, guesses) || countMistakes(word, guesses) + wrongWordGuesses >= MAX_MISTAKES;
+}
+
+// Saves a typed guess and displays it without submitting it yet.
+function updatePendingGuess(guess) {
+  pendingGuess = guess;
+  letterInput.value = guess;
   render();
 }
 
-document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey) {
+// Submits a letter chosen with one of the on-screen buttons.
+function guessLetter(letter) {
+  // Do not accept guesses after the game is over.
+  if (isRoundOver()) {
     return;
   }
 
+  guesses = addGuess(word, guesses, letter);
+  pendingGuess = "";
+  letterInput.value = "";
+  render();
+}
+
+// Submits the staged letter or full-word guess when Enter is pressed.
+function submitPendingGuess() {
+  // Ignore Enter when there is no staged guess or the round has ended.
+  if (!pendingGuess || isRoundOver()) {
+    return;
+  }
+
+  const guess = pendingGuess;
+  pendingGuess = "";
+  letterInput.value = "";
+
+  // Submit one character as a letter guess.
+  if (guess.length === 1) {
+    guesses = addGuess(word, guesses, guess);
+  // Reveal the word when the full-word guess is correct.
+  } else if (guess === word.toUpperCase()) {
+    guesses = [...new Set([...guesses, ...word.toUpperCase()])];
+  // Count an incorrect full-word guess as one mistake.
+  } else {
+    wrongWordGuesses += 1;
+  }
+
+  render();
+}
+
+// Handles desktop keys and Enter/Backspace for staged guesses.
+document.addEventListener("keydown", (event) => {
+  // Ignore shortcuts and keyboard input once the round has ended.
+  if (event.altKey || event.ctrlKey || event.metaKey || isRoundOver()) {
+    return;
+  }
+
+  // Submit the staged guess when Enter is pressed.
   if (event.key === "Enter") {
-    if (pendingLetter) {
+    // Only prevent Enter's default action when there is a guess to submit.
+    if (pendingGuess) {
       event.preventDefault();
-      guessLetter(pendingLetter);
+      submitPendingGuess();
     }
     return;
   }
 
+  // Let the text field handle typing through its input event.
   if (event.target === letterInput) {
     return;
   }
 
+  // Remove the last staged character when Backspace is pressed.
+  if (event.key === "Backspace") {
+    // Prevent browser navigation only when there is text to remove.
+    if (pendingGuess) {
+      event.preventDefault();
+      updatePendingGuess(pendingGuess.slice(0, -1));
+    }
+    return;
+  }
+
+  // Add typed letters to the staged guess.
   if (/^[a-z]$/i.test(event.key)) {
-    pendingLetter = event.key.toUpperCase();
-    letterInput.value = pendingLetter;
-    render();
+    updatePendingGuess(pendingGuess + event.key.toUpperCase());
   }
 });
 
+// Stages text typed or pasted into the input field.
 letterInput.addEventListener("input", () => {
-  const typedLetters = letterInput.value.toUpperCase().match(/[A-Z]/g);
-  pendingLetter = typedLetters ? typedLetters[typedLetters.length - 1] : "";
-  letterInput.value = pendingLetter;
-  render();
+  updatePendingGuess(letterInput.value.toUpperCase().replace(/[^A-Z]/g, ""));
 });
 
+// Creates one clickable button for each letter of the alphabet.
 for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = letter;
+  // Submit the button's letter when it is clicked.
   button.addEventListener("click", () => {
     guessLetter(letter);
   });

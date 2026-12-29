@@ -18,12 +18,12 @@
 <main>
     <section id="game">
         <h2>Hangman</h2>
-        <p>Guess the word by selecting letters. You have a limited number of incorrect guesses before the game is over.</p>
+        <p>Guess the word by selecting letters or typing a letter or word and pressing Enter.</p>
         <p id="masked-word" aria-live="polite"></p>
       <p id="mistakes"></p>
-      <label for="letter-input">Type a letter:</label>
+      <label for="letter-input">Type a letter or word:</label>
       <input id="letter-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <p id="pending-letter" aria-live="polite">Type a letter, then press Enter to guess.</p>
+      <p id="pending-letter" aria-live="polite">Type a letter or word, then press Enter to guess.</p>
       <div id="letters"></div>
         <!-- Game interface will go here -->
     </section>
