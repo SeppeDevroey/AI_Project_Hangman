@@ -22,7 +22,8 @@
         <p id="masked-word" aria-live="polite"></p>
       <p id="mistakes"></p>
       <label for="letter-input">Type a letter:</label>
-      <input id="letter-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input id="letter-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p id="pending-letter" aria-live="polite">Type a letter, then press Enter to guess.</p>
       <div id="letters"></div>
         <!-- Game interface will go here -->
     </section>
