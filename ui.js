@@ -25,6 +25,7 @@ const letters = document.querySelector("#letters");
 const letterInput = document.querySelector("#letter-input");
 const pendingLetterDisplay = document.querySelector("#pending-letter");
 const correctlyGuessedList = document.querySelector("#correctly-guessed-words");
+const availableWordsList = document.querySelector("#available-words");
 
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
@@ -188,6 +189,13 @@ for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
     guessLetter(letter);
   });
   letters.append(button);
+}
+
+// Displays every word from the source list in the Words section.
+for (const availableWord of DEFAULT_WORDS) {
+  const listItem = document.createElement("li");
+  listItem.textContent = availableWord;
+  availableWordsList.append(listItem);
 }
 
 render();

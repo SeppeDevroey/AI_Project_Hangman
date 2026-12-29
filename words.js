@@ -3,7 +3,7 @@ export const DEFAULT_WORDS = [
   "APPLE", "BRIDGE", "CASTLE", "DOLPHIN", "ELEPHANT",
   "FOREST", "GUITAR", "HARBOR", "ISLAND", "JUNGLE",
   "KITCHEN", "LANTERN", "MOUNTAIN", "NOTEBOOK", "ORANGE",
-  "PENGUIN", "ROCKET", "SCHOOL", "TRAIN", "WINDOW",
+  "PENGUIN", "ROCKET", "SCHOOL", "TRAIN", "WINDOW","YACHT", "ZEBRA"
 ];
 
 export function pickRandomWord(words) {
