@@ -1,20 +1,40 @@
 import { addGuess, countMistakes, isWon, maskWord, MAX_MISTAKES } from "./rules.js";
+import { DEFAULT_WORDS, pickRandomWord } from "./words.js";
 
-// Temporary word, until storage.js provides the word list.
-const word = "HANGMAN";
+const correctlyGuessedWords = [];
+
+// Picks an unsolved word different from the current one when possible.
+function pickNextWord(currentWord) {
+  const remainingWords = DEFAULT_WORDS.filter(
+    (candidate) => candidate !== currentWord && !correctlyGuessedWords.includes(candidate),
+  );
+  const otherWords = DEFAULT_WORDS.filter((candidate) => candidate !== currentWord);
+  return pickRandomWord(remainingWords.length ? remainingWords : otherWords.length ? otherWords : DEFAULT_WORDS);
+}
+
+let word = pickRandomWord(DEFAULT_WORDS);
+
 let guesses = [];
 let pendingGuess = "";
 let wrongWordGuesses = 0;
+
 
 const maskedWord = document.querySelector("#masked-word");
 const mistakes = document.querySelector("#mistakes");
 const letters = document.querySelector("#letters");
 const letterInput = document.querySelector("#letter-input");
 const pendingLetterDisplay = document.querySelector("#pending-letter");
+const correctlyGuessedList = document.querySelector("#correctly-guessed-words");
 
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
-  maskedWord.textContent = maskWord(word, guesses);
+  // Show the full word after the player reaches the mistake limit.
+  if (hasLost()) {
+    revealWord();
+  } else {
+    maskedWord.textContent = maskWord(word, guesses);
+  }
+
   mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
   pendingLetterDisplay.textContent = pendingGuess
     ? `Selected: ${pendingGuess}. Press Enter to guess.`
@@ -27,15 +47,43 @@ function render() {
   letterInput.disabled = isRoundOver();
 }
 
+// Checks whether the player has used all allowed mistakes.
+function hasLost() {
+  return countMistakes(word, guesses) + wrongWordGuesses >= MAX_MISTAKES;
+}
+
+// Reveals every letter of the current word.
+function revealWord() {
+  maskedWord.textContent = [...word.toUpperCase()].join(" ");
+}
+
 // Checks whether the player has won or used all allowed mistakes.
 function isRoundOver() {
-  return isWon(word, guesses) || countMistakes(word, guesses) + wrongWordGuesses >= MAX_MISTAKES;
+  return isWon(word, guesses) || hasLost();
 }
 
 // Saves a typed guess and displays it without submitting it yet.
 function updatePendingGuess(guess) {
   pendingGuess = guess;
   letterInput.value = guess;
+  render();
+}
+
+// Adds a solved word to the page and resets the game for another word.
+function startNextRound() {
+  // Keep each solved word in the list only once.
+  if (!correctlyGuessedWords.includes(word)) {
+    correctlyGuessedWords.push(word);
+    const listItem = document.createElement("li");
+    listItem.textContent = word;
+    correctlyGuessedList.append(listItem);
+  }
+
+  word = pickNextWord(word);
+  guesses = [];
+  pendingGuess = "";
+  wrongWordGuesses = 0;
+  letterInput.value = "";
   render();
 }
 
@@ -49,7 +97,12 @@ function guessLetter(letter) {
   guesses = addGuess(word, guesses, letter);
   pendingGuess = "";
   letterInput.value = "";
-  render();
+  // Start another round immediately after a correct letter completes the word.
+  if (isWon(word, guesses)) {
+    startNextRound();
+  } else {
+    render();
+  }
 }
 
 // Submits the staged letter or full-word guess when Enter is pressed.
@@ -74,7 +127,12 @@ function submitPendingGuess() {
     wrongWordGuesses += 1;
   }
 
-  render();
+  // Start another round immediately after either kind of correct guess.
+  if (isWon(word, guesses)) {
+    startNextRound();
+  } else {
+    render();
+  }
 }
 
 // Handles desktop keys and Enter/Backspace for staged guesses.
