@@ -17,18 +17,30 @@ let word = pickRandomWord(DEFAULT_WORDS);
 let guesses = [];
 let pendingGuess = "";
 let wrongWordGuesses = 0;
-
+let gameStarted = false;
 
 const maskedWord = document.querySelector("#masked-word");
 const mistakes = document.querySelector("#mistakes");
 const letters = document.querySelector("#letters");
 const letterInput = document.querySelector("#letter-input");
 const pendingLetterDisplay = document.querySelector("#pending-letter");
+const startButton = document.querySelector("#start-game");
 const correctlyGuessedList = document.querySelector("#correctly-guessed-words");
 const availableWordsList = document.querySelector("#available-words");
+const availableWordSection = document.querySelector("#available-word-section");
+const letterInputLabel = document.querySelector('label[for="letter-input"]');
 
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
+  startButton.hidden = gameStarted;
+  maskedWord.hidden = !gameStarted;
+  mistakes.hidden = !gameStarted;
+  letterInputLabel.hidden = !gameStarted;
+  letterInput.hidden = !gameStarted;
+  pendingLetterDisplay.hidden = !gameStarted;
+  letters.hidden = !gameStarted;
+  availableWordSection.hidden = gameStarted;
+
   // Show the full word after the player reaches the mistake limit.
   if (hasLost()) {
     revealWord();
@@ -43,9 +55,9 @@ function render() {
 
   // Disable each letter button after it is guessed or when the round ends.
   for (const button of letters.children) {
-    button.disabled = guesses.includes(button.textContent) || isRoundOver();
+    button.disabled = !gameStarted || guesses.includes(button.textContent) || isRoundOver();
   }
-  letterInput.disabled = isRoundOver();
+  letterInput.disabled = !gameStarted || isRoundOver();
 }
 
 // Checks whether the player has used all allowed mistakes.
@@ -91,7 +103,7 @@ function startNextRound() {
 // Submits a letter chosen with one of the on-screen buttons.
 function guessLetter(letter) {
   // Do not accept guesses after the game is over.
-  if (isRoundOver()) {
+  if (!gameStarted || isRoundOver()) {
     return;
   }
 
@@ -109,7 +121,7 @@ function guessLetter(letter) {
 // Submits the staged letter or full-word guess when Enter is pressed.
 function submitPendingGuess() {
   // Ignore Enter when there is no staged guess or the round has ended.
-  if (!pendingGuess || isRoundOver()) {
+  if (!gameStarted || !pendingGuess || isRoundOver()) {
     return;
   }
 
@@ -139,7 +151,7 @@ function submitPendingGuess() {
 // Handles desktop keys and Enter/Backspace for staged guesses.
 document.addEventListener("keydown", (event) => {
   // Ignore shortcuts and keyboard input once the round has ended.
-  if (event.altKey || event.ctrlKey || event.metaKey || isRoundOver()) {
+  if (event.altKey || event.ctrlKey || event.metaKey || !gameStarted || isRoundOver()) {
     return;
   }
 
@@ -197,5 +209,11 @@ for (const availableWord of DEFAULT_WORDS) {
   listItem.textContent = availableWord;
   availableWordsList.append(listItem);
 }
+
+// Starts the round and hides the list of possible answers.
+startButton.addEventListener("click", () => {
+  gameStarted = true;
+  render();
+});
 
 render();

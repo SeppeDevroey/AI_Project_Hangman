@@ -19,19 +19,22 @@
     <section id="game">
         <h2>Hangman</h2>
         <p>Guess the word by selecting letters or typing a letter or word and pressing Enter.</p>
-        <p id="masked-word" aria-live="polite"></p>
-      <p id="mistakes"></p>
-      <label for="letter-input">Type a letter or word:</label>
-      <input id="letter-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <p id="pending-letter" aria-live="polite">Type a letter or word, then press Enter to guess.</p>
-      <div id="letters"></div>
+        <button id="start-game" type="button">Start game</button>
+        <p id="masked-word" aria-live="polite" hidden></p>
+        <p id="mistakes" hidden></p>
+        <label for="letter-input" hidden>Type a letter or word:</label>
+        <input id="letter-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="characters" spellcheck="false" hidden>
+        <p id="pending-letter" aria-live="polite" hidden>Type a letter or word, then press Enter to guess.</p>
+        <div id="letters" hidden></div>
         <!-- Game interface will go here -->
     </section>
 
     <section id="words">
         <h2>Words</h2>
-        <h3>Words that can appear in Hangman</h3>
-        <ul id="available-words"></ul>
+        <div id="available-word-section">
+            <h3>Words that can appear in Hangman</h3>
+            <ul id="available-words"></ul>
+        </div>
         <h3>Correctly guessed words</h3>
         <ul id="correctly-guessed-words"></ul>
     </section>
