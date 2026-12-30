@@ -44,10 +44,13 @@ export function maskWord(word, guesses) {
 }
 
 // Calculates points for a win, including a bonus for a mistake-free game.
-export function calculateScore(word, guesses) {
-  if (!isWon(word, guesses) || isLost(word, guesses)) {
+export function calculateScore(word, guesses, additionalMistakes = 0) {
+  if (
+    !isWon(word, guesses) ||
+    countMistakes(word, guesses) + additionalMistakes >= MAX_MISTAKES
+  ) {
     return 0;
   }
-  const bonus = countMistakes(word, guesses) === 0 ? FLAWLESS_BONUS : 0;
+  const bonus = countMistakes(word, guesses) + additionalMistakes === 0 ? FLAWLESS_BONUS : 0;
   return word.length * POINTS_PER_LETTER + bonus;
 }

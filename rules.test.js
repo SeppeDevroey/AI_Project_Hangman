@@ -47,6 +47,10 @@ describe("score", () => {
     expect(calculateScore("CAT", sixWrong)).toBe(0);
     expect(calculateScore("CAT", ["C"])).toBe(0);
   });
+
+  it("does not award the flawless bonus after an incorrect word guess", () => {
+    expect(calculateScore("CAT", ["C", "A", "T"], 1)).toBe(30);
+  });
 });
 
 // Guesses must be valid, unique, and made before the game ends; only guessed letters are shown.

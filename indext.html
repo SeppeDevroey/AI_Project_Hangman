@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hangman </title>
-    <ref rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
+<body>
 <header>
     <h1>Hangman Game</h1>
      <nav>
@@ -20,6 +21,7 @@
         <h2>Hangman</h2>
         <p>Guess the word by selecting letters or typing a letter or word and pressing Enter.</p>
         <button id="start-game" type="button">Start game</button>
+        <p id="current-score" aria-live="polite" hidden>Score: 0</p>
         <p id="masked-word" aria-live="polite" hidden></p>
         <p id="mistakes" hidden></p>
         <label for="letter-input" hidden>Type a letter or word:</label>
@@ -41,14 +43,23 @@
 
     <section id="scores">
         <h2>Highscores</h2>
-        <p>Check out your highscores!</p>
-             <ol id="score-list"></ol>
-        <!-- Highscore table will go here -->
+        <p>Highscores will be displayed here.</p>
+        <ol id="score-list"></ol>
     </section>
 </main>
 
+<dialog id="score-dialog" aria-labelledby="score-dialog-title">
+    <form id="score-form">
+        <h2 id="score-dialog-title">Game over</h2>
+        <p>Your score: <strong id="score-dialog-value">0</strong></p>
+        <label for="player-initials">Enter three letters for the highscore list:</label>
+        <input id="player-initials" name="initials" type="text" minlength="3" maxlength="3"
+            pattern="[A-Za-z]{3}" autocomplete="off" required>
+        <p id="score-error" role="alert"></p>
+        <button type="submit">Save score</button>
+    </form>
+</dialog>
+
 <script type="module" src="./ui.js"></script>
-<body>
-    
 </body>
 </html>

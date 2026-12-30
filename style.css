@@ -1,0 +1,45 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 1.5rem;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+#letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 32rem;
+}
+
+button,
+input {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+}
+
+dialog {
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 2rem #0004;
+  max-width: 24rem;
+}
+
+dialog::backdrop {
+  background: #0008;
+}
+
+#score-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#score-error {
+  color: #a00;
+  margin: 0;
+}

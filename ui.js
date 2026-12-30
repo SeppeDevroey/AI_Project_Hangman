@@ -1,5 +1,6 @@
-import { addGuess, countMistakes, isWon, maskWord, MAX_MISTAKES } from "./rules.js";
+import { addGuess, calculateScore, countMistakes, isWon, maskWord, MAX_MISTAKES } from "./rules.js";
 import { DEFAULT_WORDS, pickRandomWord } from "./words.js";
+import { addHighscore, getHighscores } from "./storage.js";
 
 const correctlyGuessedWords = [];
 
@@ -18,6 +19,7 @@ let guesses = [];
 let pendingGuess = "";
 let wrongWordGuesses = 0;
 let gameStarted = false;
+let score = 0;
 
 const maskedWord = document.querySelector("#masked-word");
 const mistakes = document.querySelector("#mistakes");
@@ -29,10 +31,18 @@ const correctlyGuessedList = document.querySelector("#correctly-guessed-words");
 const availableWordsList = document.querySelector("#available-words");
 const availableWordSection = document.querySelector("#available-word-section");
 const letterInputLabel = document.querySelector('label[for="letter-input"]');
+const currentScore = document.querySelector("#current-score");
+const scoreDialog = document.querySelector("#score-dialog");
+const scoreDialogValue = document.querySelector("#score-dialog-value");
+const playerInitials = document.querySelector("#player-initials");
+const scoreForm = document.querySelector("#score-form");
+const scoreList = document.querySelector("#score-list");
+const scoreError = document.querySelector("#score-error");
 
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
   startButton.hidden = gameStarted;
+  currentScore.hidden = !gameStarted;
   maskedWord.hidden = !gameStarted;
   mistakes.hidden = !gameStarted;
   letterInputLabel.hidden = !gameStarted;
@@ -49,6 +59,7 @@ function render() {
   }
 
   mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
+  currentScore.textContent = `Score: ${score}`;
   pendingLetterDisplay.textContent = pendingGuess
     ? `Selected: ${pendingGuess}. Press Enter to guess.`
     : "Type a letter or word, then press Enter to guess.";
@@ -58,6 +69,15 @@ function render() {
     button.disabled = !gameStarted || guesses.includes(button.textContent) || isRoundOver();
   }
   letterInput.disabled = !gameStarted || isRoundOver();
+}
+
+function renderHighscores() {
+  scoreList.replaceChildren();
+  for (const entry of getHighscores(window.localStorage)) {
+    const listItem = document.createElement("li");
+    listItem.textContent = `${entry.name} - ${entry.score}`;
+    scoreList.append(listItem);
+  }
 }
 
 // Checks whether the player has used all allowed mistakes.
@@ -84,6 +104,8 @@ function updatePendingGuess(guess) {
 
 // Adds a solved word to the page and resets the game for another word.
 function startNextRound() {
+  score += calculateScore(word, guesses, wrongWordGuesses);
+
   // Keep each solved word in the list only once.
   if (!correctlyGuessedWords.includes(word)) {
     correctlyGuessedWords.push(word);
@@ -100,6 +122,25 @@ function startNextRound() {
   render();
 }
 
+function finishLostGame() {
+  render();
+  scoreDialogValue.textContent = String(score);
+  scoreError.textContent = "";
+  playerInitials.value = "";
+  scoreDialog.showModal();
+  playerInitials.focus();
+}
+
+function finishGuess() {
+  if (isWon(word, guesses)) {
+    startNextRound();
+  } else if (hasLost()) {
+    finishLostGame();
+  } else {
+    render();
+  }
+}
+
 // Submits a letter chosen with one of the on-screen buttons.
 function guessLetter(letter) {
   // Do not accept guesses after the game is over.
@@ -110,12 +151,7 @@ function guessLetter(letter) {
   guesses = addGuess(word, guesses, letter);
   pendingGuess = "";
   letterInput.value = "";
-  // Start another round immediately after a correct letter completes the word.
-  if (isWon(word, guesses)) {
-    startNextRound();
-  } else {
-    render();
-  }
+  finishGuess();
 }
 
 // Submits the staged letter or full-word guess when Enter is pressed.
@@ -140,12 +176,7 @@ function submitPendingGuess() {
     wrongWordGuesses += 1;
   }
 
-  // Start another round immediately after either kind of correct guess.
-  if (isWon(word, guesses)) {
-    startNextRound();
-  } else {
-    render();
-  }
+  finishGuess();
 }
 
 // Handles desktop keys and Enter/Backspace for staged guesses.
@@ -212,8 +243,49 @@ for (const availableWord of DEFAULT_WORDS) {
 
 // Starts the round and hides the list of possible answers.
 startButton.addEventListener("click", () => {
+  score = 0;
   gameStarted = true;
   render();
 });
 
+scoreForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = playerInitials.value.toUpperCase();
+  if (!/^[A-Z]{3}$/.test(name)) {
+    playerInitials.setCustomValidity("Enter exactly three letters from A to Z.");
+    playerInitials.reportValidity();
+    return;
+  }
+
+  playerInitials.setCustomValidity("");
+  try {
+    addHighscore(name, score, window.localStorage);
+  } catch (error) {
+    scoreError.textContent = "Could not save your score. Please try again.";
+    console.error("Could not save highscore.", error);
+    return;
+  }
+  renderHighscores();
+
+  scoreDialog.close();
+  gameStarted = false;
+  word = pickNextWord(word);
+  guesses = [];
+  wrongWordGuesses = 0;
+  pendingGuess = "";
+  letterInput.value = "";
+  score = 0;
+  render();
+});
+
+scoreDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+});
+
+playerInitials.addEventListener("input", () => {
+  playerInitials.value = playerInitials.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+  playerInitials.setCustomValidity("");
+});
+
+renderHighscores();
 render();
