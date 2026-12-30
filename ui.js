@@ -39,6 +39,19 @@ const scoreForm = document.querySelector("#score-form");
 const scoreList = document.querySelector("#score-list");
 const scoreError = document.querySelector("#score-error");
 
+// Replaces the masked text with one bordered box for each letter.
+function renderLetterBoxes(maskedText) {
+  maskedWord.replaceChildren();
+  maskedWord.setAttribute("aria-label", maskedText.replaceAll("_", "blank").replaceAll(" ", ""));
+
+  for (const character of [...maskedText.replaceAll(" ", "")]) {
+    const box = document.createElement("span");
+    box.className = "letter-box";
+    box.textContent = character;
+    maskedWord.append(box);
+  }
+}
+
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render() {
   startButton.hidden = gameStarted;
@@ -55,7 +68,7 @@ function render() {
   if (hasLost()) {
     revealWord();
   } else {
-    maskedWord.textContent = maskWord(word, guesses);
+    renderLetterBoxes(maskWord(word, guesses));
   }
 
   mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
@@ -87,7 +100,7 @@ function hasLost() {
 
 // Reveals every letter of the current word.
 function revealWord() {
-  maskedWord.textContent = [...word.toUpperCase()].join(" ");
+  renderLetterBoxes([...word.toUpperCase()].join(" "));
 }
 
 // Checks whether the player has won or used all allowed mistakes.
