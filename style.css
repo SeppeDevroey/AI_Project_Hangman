@@ -113,6 +113,51 @@ ul, ol { text-align: left; }
   border-radius: 6px;
   line-height: 1;
 }
+
+.letter-box--bounce {
+  animation: letter-bounce 700ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.letter-box--wrong {
+  animation: letter-shake 500ms ease-in-out, letter-flash-red 500ms ease-in-out;
+}
+
+@keyframes letter-bounce {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-1.25rem); }
+  45% { transform: translateY(0.2rem); }
+  65% { transform: translateY(-0.45rem); }
+  82% { transform: translateY(0.1rem); }
+}
+
+@keyframes letter-shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 55% { transform: translateX(-0.3rem); }
+  35%, 75% { transform: translateX(0.3rem); }
+}
+
+@keyframes letter-flash-red {
+  0%, 100% {
+    border-color: var(--accent);
+    color: var(--text);
+    background-color: transparent;
+  }
+  15%, 85% {
+    border-color: #ef4444;
+    color: #ef4444;
+    background-color: #ef444433;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-box--bounce {
+    animation: none;
+  }
+
+  .letter-box--wrong {
+    animation: letter-flash-red 500ms ease-in-out;
+  }
+}
  
 #letters {
   display: grid;
@@ -146,3 +191,48 @@ button:disabled { opacity: 0.3; cursor: default; }
 }
  
 #new-word:hover:enabled { color: var(--background); filter: brightness(1.1); }
+
+#record-score {
+  display: none;
+}
+
+@media (min-width: 72rem) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 56rem) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    justify-content: center;
+    max-width: 90rem;
+  }
+
+  header,
+  main {
+    grid-column: 2;
+  }
+
+  #record-score {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    justify-self: end;
+    width: min(100%, 14rem);
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    background: var(--card);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  #record-score h2 {
+    color: var(--accent);
+    font-size: 1.15rem;
+  }
+
+  #record-score-value {
+    margin-bottom: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}

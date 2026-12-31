@@ -3,6 +3,7 @@ import { DEFAULT_WORDS, pickRandomWord } from "./words.js";
 import { addHighscore, getHighscores } from "./storage.js";
 
 const correctlyGuessedWords = [];
+const LETTER_BOUNCE_DURATION_MS = 700;
 
 // Picks an unsolved word different from the current one when possible.
 function pickNextWord(currentWord) {
@@ -38,22 +39,29 @@ const playerInitials = document.querySelector("#player-initials");
 const scoreForm = document.querySelector("#score-form");
 const scoreList = document.querySelector("#score-list");
 const scoreError = document.querySelector("#score-error");
+const recordScoreValue = document.querySelector("#record-score-value");
 
 // Replaces the masked text with one bordered box for each letter.
-function renderLetterBoxes(maskedText) {
+function renderLetterBoxes(maskedText, animatedLetter = "", shakeHiddenLetters = false) {
   maskedWord.replaceChildren();
   maskedWord.setAttribute("aria-label", maskedText.replaceAll("_", "blank").replaceAll(" ", ""));
 
   for (const character of [...maskedText.replaceAll(" ", "")]) {
     const box = document.createElement("span");
     box.className = "letter-box";
+    if (character === animatedLetter) {
+      box.classList.add("letter-box--bounce");
+    }
+    if (shakeHiddenLetters && character === "_") {
+      box.classList.add("letter-box--wrong");
+    }
     box.textContent = character;
     maskedWord.append(box);
   }
 }
 
 // Refreshes the word, mistake count, pending guess, and disabled controls.
-function render() {
+function render(animatedLetter = "", shakeHiddenLetters = false) {
   startButton.hidden = gameStarted;
   currentScore.hidden = !gameStarted;
   maskedWord.hidden = !gameStarted;
@@ -68,7 +76,7 @@ function render() {
   if (hasLost()) {
     revealWord();
   } else {
-    renderLetterBoxes(maskWord(word, guesses));
+    renderLetterBoxes(maskWord(word, guesses), animatedLetter, shakeHiddenLetters);
   }
 
   mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
@@ -86,11 +94,17 @@ function render() {
 
 function renderHighscores() {
   scoreList.replaceChildren();
-  for (const entry of getHighscores(window.localStorage)) {
+  const highscores = getHighscores(window.localStorage);
+  for (const entry of highscores) {
     const listItem = document.createElement("li");
     listItem.textContent = `${entry.name} - ${entry.score}`;
     scoreList.append(listItem);
   }
+
+  const highestScore = highscores[0];
+  recordScoreValue.textContent = highestScore
+    ? `${highestScore.name} — ${highestScore.score} points`
+    : "No scores recorded yet.";
 }
 
 // Checks whether the player has used all allowed mistakes.
@@ -144,13 +158,20 @@ function finishLostGame() {
   playerInitials.focus();
 }
 
-function finishGuess() {
+function finishGuess(guessedLetter = "", isWrongWordGuess = false) {
   if (isWon(word, guesses)) {
+    if (guessedLetter) {
+      render(guessedLetter);
+      window.setTimeout(startNextRound, LETTER_BOUNCE_DURATION_MS);
+      return;
+    }
+
     startNextRound();
   } else if (hasLost()) {
     finishLostGame();
   } else {
-    render();
+    const isWrongLetterGuess = guessedLetter && !word.toUpperCase().includes(guessedLetter);
+    render(guessedLetter, isWrongLetterGuess || isWrongWordGuess);
   }
 }
 
@@ -164,7 +185,7 @@ function guessLetter(letter) {
   guesses = addGuess(word, guesses, letter);
   pendingGuess = "";
   letterInput.value = "";
-  finishGuess();
+  finishGuess(letter.toUpperCase());
 }
 
 // Submits the staged letter or full-word guess when Enter is pressed.
@@ -189,7 +210,7 @@ function submitPendingGuess() {
     wrongWordGuesses += 1;
   }
 
-  finishGuess();
+  finishGuess(guess.length === 1 ? guess : "", guess.length > 1 && guess !== word.toUpperCase());
 }
 
 // Handles desktop keys and Enter/Backspace for staged guesses.
