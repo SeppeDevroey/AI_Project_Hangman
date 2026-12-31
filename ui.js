@@ -15,6 +15,7 @@ function pickNextWord(currentWord) {
 }
 
 let word = pickRandomWord(DEFAULT_WORDS);
+let snowDepths = Array.from({ length: word.length }, () => 0);
 
 let guesses = [];
 let pendingGuess = "";
@@ -46,9 +47,12 @@ function renderLetterBoxes(maskedText, animatedLetter = "", shakeHiddenLetters =
   maskedWord.replaceChildren();
   maskedWord.setAttribute("aria-label", maskedText.replaceAll("_", "blank").replaceAll(" ", ""));
 
-  for (const character of [...maskedText.replaceAll(" ", "")]) {
+  const characters = [...maskedText.replaceAll(" ", "")];
+  for (let index = 0; index < characters.length; index += 1) {
+    const character = characters[index];
     const box = document.createElement("span");
     box.className = "letter-box";
+    box.style.setProperty("--snow-depth", String(snowDepths[index] ?? 0));
     if (character === animatedLetter) {
       box.classList.add("letter-box--bounce");
     }
@@ -91,6 +95,67 @@ function render(animatedLetter = "", shakeHiddenLetters = false) {
   }
   letterInput.disabled = !gameStarted || isRoundOver();
 }
+
+function clearSnowFromBox(target) {
+  if (!(target instanceof Element)) {
+    return;
+  }
+
+  const box = target.closest(".letter-box");
+  if (!box || !maskedWord.contains(box)) {
+    return;
+  }
+
+  const index = [...maskedWord.children].indexOf(box);
+  if (index < 0) {
+    return;
+  }
+
+  snowDepths[index] = 0;
+  box.classList.add("letter-box--swept");
+  box.style.setProperty("--snow-depth", "0");
+}
+
+let isSweepingSnow = false;
+maskedWord.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "mouse" || event.button !== 0) {
+    return;
+  }
+
+  isSweepingSnow = true;
+  clearSnowFromBox(event.target);
+});
+
+document.addEventListener("pointermove", (event) => {
+  if (isSweepingSnow) {
+    clearSnowFromBox(document.elementFromPoint(event.clientX, event.clientY));
+  }
+});
+
+document.addEventListener("pointerup", () => {
+  isSweepingSnow = false;
+});
+
+document.addEventListener("pointercancel", () => {
+  isSweepingSnow = false;
+});
+
+window.setInterval(() => {
+  if (!gameStarted || isRoundOver()) {
+    return;
+  }
+
+  for (let index = 0; index < snowDepths.length; index += 1) {
+    snowDepths[index] = Math.min(1, snowDepths[index] + 0.06);
+    const box = maskedWord.children[index];
+    if (box) {
+      if (snowDepths[index] > 0) {
+        box.classList.remove("letter-box--swept");
+      }
+      box.style.setProperty("--snow-depth", String(snowDepths[index]));
+    }
+  }
+}, 1000);
 
 function renderHighscores() {
   scoreList.replaceChildren();
@@ -142,6 +207,7 @@ function startNextRound() {
   }
 
   word = pickNextWord(word);
+  snowDepths = Array.from({ length: word.length }, () => 0);
   guesses = [];
   pendingGuess = "";
   wrongWordGuesses = 0;
@@ -304,6 +370,7 @@ scoreForm.addEventListener("submit", (event) => {
   scoreDialog.close();
   gameStarted = false;
   word = pickNextWord(word);
+  snowDepths = Array.from({ length: word.length }, () => 0);
   guesses = [];
   wrongWordGuesses = 0;
   pendingGuess = "";

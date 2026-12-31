@@ -66,7 +66,31 @@ body {
   font-family: "Poppins", system-ui, sans-serif;
   line-height: 1.6;
   color: var(--text);
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse at 18% 0%, rgba(39, 139, 165, 0.2), transparent 42rem),
+    radial-gradient(ellipse at 88% 12%, rgba(245, 185, 66, 0.1), transparent 34rem);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 92px 118px, #fff 98%, transparent),
+    radial-gradient(1px 1px at 148px 72px, #fff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 54px 154px, #fff 98%, transparent);
+  background-size: 180px 180px;
+  animation: snowfall 14s linear infinite;
+}
+
+@keyframes snowfall {
+  from { transform: translateY(-180px); }
+  to { transform: translateY(0); }
 }
  
 header { text-align: center; }
@@ -105,6 +129,7 @@ ul, ol { text-align: left; }
 }
 
 .letter-box {
+  position: relative;
   display: inline-grid;
   width: 5.25rem;
   height: 5.5rem;
@@ -112,6 +137,33 @@ ul, ol { text-align: left; }
   border: 2px solid var(--accent);
   border-radius: 6px;
   line-height: 1;
+  cursor: grab;
+}
+
+.letter-box:active {
+  cursor: grabbing;
+}
+
+.letter-box::before {
+  content: "";
+  position: absolute;
+  top: -0.3rem;
+  left: 7%;
+  z-index: 1;
+  width: 86%;
+  height: 0.65rem;
+  border-radius: 50% 50% 0.35rem 0.35rem;
+  background: linear-gradient(180deg, #fff 0%, #dbeafe 100%);
+  box-shadow: 0 1px 3px #0005;
+  clip-path: polygon(0 100%, 8% 50%, 25% 38%, 40% 58%, 58% 12%, 78% 40%, 100% 65%, 100% 100%);
+  transform: scaleY(var(--snow-depth, 0));
+  transform-origin: bottom center;
+  transition: transform 1s linear;
+  pointer-events: none;
+}
+
+.letter-box--swept::before {
+  transition-duration: 120ms;
 }
 
 .letter-box--bounce {
@@ -150,12 +202,20 @@ ul, ol { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::after {
+    animation: none;
+  }
+
   .letter-box--bounce {
     animation: none;
   }
 
   .letter-box--wrong {
     animation: letter-flash-red 500ms ease-in-out;
+  }
+
+  .letter-box::before {
+    transition: none;
   }
 }
  
