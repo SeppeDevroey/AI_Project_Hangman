@@ -1,20 +1,23 @@
-import { addGuess, calculateScore, countMistakes, isWon, maskWord, MAX_MISTAKES } from "./rules.js";
+import { addGuess, calculateScore, countMistakes, isWon, maskWord, MAX_MISTAKES, validateWord } from "./rules.js";
 import { DEFAULT_WORDS, pickRandomWord } from "./words.js";
-import { addHighscore, getHighscores } from "./storage.js";
+import { addHighscore, getHighscores, getWords, saveWords } from "./storage.js";
 
 const correctlyGuessedWords = [];
 const LETTER_BOUNCE_DURATION_MS = 700;
 
+let words = getWords(window.localStorage, DEFAULT_WORDS);
+let editingWord = "";
+
 // Picks an unsolved word different from the current one when possible.
 function pickNextWord(currentWord) {
-  const remainingWords = DEFAULT_WORDS.filter(
+  const remainingWords = words.filter(
     (candidate) => candidate !== currentWord && !correctlyGuessedWords.includes(candidate),
   );
-  const otherWords = DEFAULT_WORDS.filter((candidate) => candidate !== currentWord);
-  return pickRandomWord(remainingWords.length ? remainingWords : otherWords.length ? otherWords : DEFAULT_WORDS);
+  const otherWords = words.filter((candidate) => candidate !== currentWord);
+  return pickRandomWord(remainingWords.length ? remainingWords : otherWords.length ? otherWords : words);
 }
 
-let word = pickRandomWord(DEFAULT_WORDS);
+let word = pickRandomWord(words) ?? "";
 let snowDepths = Array.from({ length: word.length }, () => 0);
 
 let guesses = [];
@@ -67,6 +70,7 @@ function renderLetterBoxes(maskedText, animatedLetter = "", shakeHiddenLetters =
 // Refreshes the word, mistake count, pending guess, and disabled controls.
 function render(animatedLetter = "", shakeHiddenLetters = false) {
   startButton.hidden = gameStarted;
+  startButton.disabled = words.length === 0;
   currentScore.hidden = !gameStarted;
   maskedWord.hidden = !gameStarted;
   mistakes.hidden = !gameStarted;
@@ -334,15 +338,92 @@ for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
   letters.append(button);
 }
 
-// Displays every word from the source list in the Words section.
-for (const availableWord of DEFAULT_WORDS) {
-  const listItem = document.createElement("li");
-  listItem.textContent = availableWord;
-  availableWordsList.append(listItem);
+const wordForm = document.querySelector("#word-form");
+const wordInput = document.querySelector("#word-input");
+const wordSubmit = document.querySelector("#word-submit");
+const wordCancel = document.querySelector("#word-cancel");
+const wordMessage = document.querySelector("#word-message");
+
+function createButton(label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
 }
+
+// Shows every word with an edit and a delete button.
+function renderWords() {
+  availableWordsList.replaceChildren();
+  for (const item of words) {
+    const listItem = document.createElement("li");
+    const text = document.createElement("span");
+    text.textContent = item;
+    listItem.append(
+      text,
+      createButton("Edit", () => {
+        editingWord = item;
+        wordInput.value = item;
+        wordSubmit.textContent = "Save";
+        wordCancel.hidden = false;
+        wordInput.focus();
+      }),
+      createButton("Delete", () => {
+        if (window.confirm(`Delete ${item}?`)) {
+          updateWords(words.filter((other) => other !== item));
+        }
+      }),
+    );
+    availableWordsList.append(listItem);
+  }
+}
+
+function resetWordForm() {
+  editingWord = "";
+  wordForm.reset();
+  wordSubmit.textContent = "Add";
+  wordCancel.hidden = true;
+}
+
+// Saves the new list and refreshes the page.
+function updateWords(nextWords) {
+  words = nextWords;
+  wordMessage.textContent = words.length ? "" : "Add a word to start a game.";
+  try {
+    saveWords(words, window.localStorage);
+  } catch {
+    wordMessage.textContent = "Your words could not be saved in this browser.";
+  }
+  resetWordForm();
+  renderWords();
+  render();
+}
+
+wordForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const result = validateWord(wordInput.value, words, editingWord);
+  if (result.error) {
+    wordMessage.textContent = result.error;
+    return;
+  }
+  updateWords(
+    editingWord
+      ? words.map((item) => (item === editingWord ? result.word : item))
+      : [...words, result.word],
+  );
+});
+
+wordCancel.addEventListener("click", () => {
+  resetWordForm();
+  wordMessage.textContent = "";
+});
 
 // Starts the round and hides the list of possible answers.
 startButton.addEventListener("click", () => {
+  if (!words.length) return;
+  resetWordForm();
+  word = pickNextWord(word);
+  snowDepths = Array.from({ length: word.length }, () => 0);
   score = 0;
   gameStarted = true;
   render();
@@ -389,4 +470,5 @@ playerInitials.addEventListener("input", () => {
 });
 
 renderHighscores();
+renderWords();
 render();

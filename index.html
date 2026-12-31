@@ -40,6 +40,13 @@
         <h2>Words</h2>
         <div id="available-word-section">
             <h3>Words that can appear in Hangman</h3>
+            <form id="word-form" novalidate>
+                <label for="word-input">Word:</label>
+                <input id="word-input" type="text" autocomplete="off">
+                <button id="word-submit" type="submit">Add</button>
+                <button id="word-cancel" type="button" hidden>Cancel</button>
+            </form>
+            <p id="word-message" role="alert"></p>
             <ul id="available-words"></ul>
         </div>
         <h3>Correctly guessed words</h3>

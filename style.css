@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+
 body {
   font-family: Arial, sans-serif;
   margin: 0 auto;
@@ -46,7 +48,6 @@ dialog::backdrop {
 
 
 /* Calm dark theme: navy background, light grey text, one amber accent. */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
  
 :root {
   color-scheme: dark;
@@ -296,3 +297,10 @@ button:disabled { opacity: 0.3; cursor: default; }
     overflow-wrap: anywhere;
   }
 }
+
+[hidden] { display: none !important; }
+
+#available-words { list-style: none; padding: 0; }
+#available-words li { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+#available-words span { margin-right: auto; }
+#word-message { color: var(--accent); }

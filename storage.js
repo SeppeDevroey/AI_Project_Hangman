@@ -1,5 +1,6 @@
 export const MAX_HIGHSCORES = 9;
 export const HIGHSCORE_STORAGE_KEY = "hangman-highscores";
+export const WORDS_STORAGE_KEY = "hangman-words";
 
 function isHighscore(entry) {
   return (
@@ -17,17 +18,29 @@ export function sortHighscores(scores) {
   return [...scores].sort((a, b) => b.score - a.score).slice(0, MAX_HIGHSCORES);
 }
 
-export function getHighscores(storage) {
-  const storedScores = storage.getItem(HIGHSCORE_STORAGE_KEY);
-  if (storedScores === null) {
-    return [];
+// Returns the stored list, or null when it is missing or damaged.
+function readList(storage, key) {
+  try {
+    const list = JSON.parse(storage.getItem(key));
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
   }
+}
 
-  const scores = JSON.parse(storedScores);
-  if (!Array.isArray(scores)) {
-    throw new TypeError("Stored highscores must be a list.");
-  }
-  return sortHighscores(scores);
+export function getHighscores(storage) {
+  const scores = readList(storage, HIGHSCORE_STORAGE_KEY) ?? [];
+  return sortHighscores(scores.filter(isHighscore));
+}
+
+// Sample words are used on a first visit. An emptied list stays empty.
+export function getWords(storage, defaults) {
+  const words = readList(storage, WORDS_STORAGE_KEY) ?? defaults;
+  return words.filter((word) => typeof word === "string" && /^[A-Z]+$/.test(word));
+}
+
+export function saveWords(words, storage) {
+  storage.setItem(WORDS_STORAGE_KEY, JSON.stringify(words));
 }
 
 export function addHighscore(name, score, storage) {

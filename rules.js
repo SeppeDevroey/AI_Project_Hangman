@@ -54,3 +54,21 @@ export function calculateScore(word, guesses, additionalMistakes = 0) {
   const bonus = countMistakes(word, guesses) + additionalMistakes === 0 ? FLAWLESS_BONUS : 0;
   return word.length * POINTS_PER_LETTER + bonus;
 }
+
+export const MIN_WORD_LENGTH = 3;
+export const MAX_WORD_LENGTH = 12;
+
+// Returns { word } when the input may be added, otherwise { error }.
+// When editing, pass the old word so it does not count as a duplicate.
+export function validateWord(input, words, oldWord = "") {
+  const word = input.trim().toUpperCase();
+  if (!word) return { error: "Please type a word." };
+  if (!/^[A-Z]+$/.test(word)) return { error: "Use only the letters A-Z." };
+  if (word.length < MIN_WORD_LENGTH || word.length > MAX_WORD_LENGTH) {
+    return { error: `A word needs ${MIN_WORD_LENGTH} to ${MAX_WORD_LENGTH} letters.` };
+  }
+  if (word !== oldWord && words.includes(word)) {
+    return { error: "That word is already in the list." };
+  }
+  return { word };
+}
