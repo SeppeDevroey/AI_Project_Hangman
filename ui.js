@@ -1,8 +1,9 @@
-import { addGuess, calculateScore, countMistakes, isWon, maskWord, MAX_MISTAKES, validateWord } from "./rules.js";
+import { addGuess, calculateScore, countMistakes, isWon, maskWord, MAX_MISTAKES, validateWord, guessWord, isLost } from "./rules.js";
 import { DEFAULT_WORDS, pickRandomWord } from "./words.js";
-import { addHighscore, getHighscores, getWords, saveWords } from "./storage.js";
+import { addHighscore, getHighscores, getWords, saveWords, getSolvedWords, saveSolvedWords } from "./storage.js";
 
-const correctlyGuessedWords = [];
+const correctlyGuessedWords = getSolvedWords(window.localStorage);
+let inputMessage = "";
 const LETTER_BOUNCE_DURATION_MS = 700;
 
 let words = getWords(window.localStorage, DEFAULT_WORDS);
@@ -89,7 +90,7 @@ function render(animatedLetter = "", shakeHiddenLetters = false) {
 
   mistakes.textContent = `wrong guesses: ${countMistakes(word, guesses) + wrongWordGuesses} of ${MAX_MISTAKES}`;
   currentScore.textContent = `Score: ${score}`;
-  pendingLetterDisplay.textContent = pendingGuess
+  pendingLetterDisplay.textContent = inputMessage ? inputMessage : pendingGuess
     ? `Selected: ${pendingGuess}. Press Enter to guess.`
     : "Type a letter or word, then press Enter to guess.";
 
@@ -178,7 +179,7 @@ function renderHighscores() {
 
 // Checks whether the player has used all allowed mistakes.
 function hasLost() {
-  return countMistakes(word, guesses) + wrongWordGuesses >= MAX_MISTAKES;
+  return isLost(word, guesses, wrongWordGuesses);
 }
 
 // Reveals every letter of the current word.
@@ -192,7 +193,8 @@ function isRoundOver() {
 }
 
 // Saves a typed guess and displays it without submitting it yet.
-function updatePendingGuess(guess) {
+function updatePendingGuess(guess, message = "") {
+  inputMessage = message;
   pendingGuess = guess;
   letterInput.value = guess;
   render();
@@ -208,6 +210,11 @@ function startNextRound() {
     const listItem = document.createElement("li");
     listItem.textContent = word;
     correctlyGuessedList.append(listItem);
+    try {
+      saveSolvedWords(correctlyGuessedWords, window.localStorage);
+    } catch (error) {
+      console.error("Could not save the solved words.", error);
+    }
   }
 
   word = pickNextWord(word);
@@ -247,6 +254,7 @@ function finishGuess(guessedLetter = "", isWrongWordGuess = false) {
 
 // Submits a letter chosen with one of the on-screen buttons.
 function guessLetter(letter) {
+  inputMessage = "";
   // Do not accept guesses after the game is over.
   if (!gameStarted || isRoundOver()) {
     return;
@@ -269,15 +277,10 @@ function submitPendingGuess() {
   pendingGuess = "";
   letterInput.value = "";
 
-  // Submit one character as a letter guess.
   if (guess.length === 1) {
-    guesses = addGuess(word, guesses, guess);
-  // Reveal the word when the full-word guess is correct.
-  } else if (guess === word.toUpperCase()) {
-    guesses = [...new Set([...guesses, ...word.toUpperCase()])];
-  // Count an incorrect full-word guess as one mistake.
+    guesses = addGuess(word, guesses, guess, wrongWordGuesses);
   } else {
-    wrongWordGuesses += 1;
+    ({ guesses, wrongWordGuesses } = guessWord(word, guesses, wrongWordGuesses, guess));
   }
 
   finishGuess(guess.length === 1 ? guess : "", guess.length > 1 && guess !== word.toUpperCase());
@@ -296,6 +299,8 @@ document.addEventListener("keydown", (event) => {
     if (pendingGuess) {
       event.preventDefault();
       submitPendingGuess();
+    } else if (event.target === letterInput) {
+      updatePendingGuess("", "Type a letter or word first.");
     }
     return;
   }
@@ -318,12 +323,16 @@ document.addEventListener("keydown", (event) => {
   // Add typed letters to the staged guess.
   if (/^[a-z]$/i.test(event.key)) {
     updatePendingGuess(pendingGuess + event.key.toUpperCase());
+  } else if (event.key.length === 1 && event.key !== " ") {
+    updatePendingGuess(pendingGuess, "Use only the letters A-Z.");
   }
 });
 
 // Stages text typed or pasted into the input field.
 letterInput.addEventListener("input", () => {
-  updatePendingGuess(letterInput.value.toUpperCase().replace(/[^A-Z]/g, ""));
+  const typed = letterInput.value.toUpperCase();
+  const clean = typed.replace(/[^A-Z]/g, "");
+  updatePendingGuess(clean, clean === typed ? "" : "Use only the letters A-Z.");
 });
 
 // Creates one clickable button for each letter of the alphabet.
@@ -468,6 +477,17 @@ playerInitials.addEventListener("input", () => {
   playerInitials.value = playerInitials.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
   playerInitials.setCustomValidity("");
 });
+
+// Reopen the score window if the browser closes it before the score is saved.
+scoreDialog.addEventListener("close", () => {
+  if (gameStarted && hasLost()) scoreDialog.showModal();
+});
+
+for (const solvedWord of correctlyGuessedWords) {
+  const listItem = document.createElement("li");
+  listItem.textContent = solvedWord;
+  correctlyGuessedList.append(listItem);
+}
 
 renderHighscores();
 renderWords();

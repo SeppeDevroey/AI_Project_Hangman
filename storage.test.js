@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addHighscore, getHighscores, HIGHSCORE_STORAGE_KEY } from "./storage.js";
+import { addHighscore, getHighscores, getWords, getSolvedWords, HIGHSCORE_STORAGE_KEY, SAMPLE_HIGHSCORES } from "./storage.js";
 
 function createStorage(initialValue = null) {
   let value = initialValue;
@@ -33,5 +33,23 @@ describe("highscores", () => {
 
   it("rejects names that are not exactly three uppercase letters", () => {
     expect(() => addHighscore("AB", 10, createStorage())).toThrow(TypeError);
+  });
+});
+
+describe("words", () => {
+  it("uses sample words on a first visit or with damaged data", () => {
+    expect(getWords(createStorage(), ["CAT"])).toEqual(["CAT"]);
+    expect(getWords(createStorage("{oops"), ["CAT"])).toEqual(["CAT"]);
+  });
+
+  it("keeps an emptied list empty", () => {
+    expect(getWords(createStorage("[]"), ["CAT"])).toEqual([]);
+  });
+});
+
+describe("first visit", () => {
+  it("shows sample highscores and no solved words", () => {
+    expect(getHighscores(createStorage())).toEqual(SAMPLE_HIGHSCORES);
+    expect(getSolvedWords(createStorage())).toEqual([]);
   });
 });

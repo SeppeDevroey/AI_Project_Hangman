@@ -1,14 +1,16 @@
-## For who
+# Specificatie: Hangman
 
-Its for myself to have my own small game to play when im bored or add stuff when i feel like it and experiment with it.
+## Spelregels
+1. Je hebt 6 levens. Elke foute letter kost een leven.
+2. Je mag ook een heel woord raden. Een fout woord kost een leven.
+3. De ronde is gewonnen als het woord geraden is; daarna volgt een nieuw woord.
+4. Een gewonnen woord levert 10 punten per letter op.
+5. Een woord zonder fouten levert 50 bonuspunten op.
+6. Een letter die al geraden is, telt niet opnieuw.
+7. Alleen A-Z is toegelaten; hoofdletters en kleine letters zijn gelijk.
 
+## Woorden beheren
+Een woord telt 3 tot 12 letters en komt maar een keer in de lijst voor.
 
-
-
-## rules of the HANGMAN game 
-- 6 lives, each time the player guesses a letter wrong they'll lose 1 live, when the counter reaches 0 you lose.
-- The round is won after the word has been guessed
-- Each letter in a word is worth 10 points when the word is guessed correctly.
-- If the word is guessed with no wrong guesses the player gets 50 bonus points. 
-- Words can only contain the letters A-Z, capital and non capital letters are equal. 
-- A letter that is already guessed doesnt count.
+## Highscores
+Na verlies geef je drie letters in. De 9 hoogste scores worden bewaard.

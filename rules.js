@@ -6,10 +6,10 @@ export const FLAWLESS_BONUS = 50;
 
 // Returns a new list of guessed letters. Repeated guesses are ignored,
 // and so are guesses after the game has ended.
-export function addGuess(word, guesses, letter) {
+export function addGuess(word, guesses, letter, wrongWordGuesses = 0) {
   const upper = letter.toUpperCase();
   const isLetter = /^[A-Z]$/.test(upper);
-  if (!isLetter || guesses.includes(upper) || isGameOver(word, guesses)) {
+  if (!isLetter || guesses.includes(upper) || isGameOver(word, guesses, wrongWordGuesses)) {
     return guesses;
   }
   return [...guesses, upper];
@@ -27,13 +27,13 @@ export function isWon(word, guesses) {
 }
 
 // Checks whether the number of incorrect guesses has reached the limit.
-export function isLost(word, guesses) {
-  return countMistakes(word, guesses) >= MAX_MISTAKES;
+export function isLost(word, guesses, wrongWordGuesses = 0) {
+  return countMistakes(word, guesses) + wrongWordGuesses >= MAX_MISTAKES;
 }
 
 // Checks whether the game has been won or lost.
-export function isGameOver(word, guesses) {
-  return isWon(word, guesses) || isLost(word, guesses);
+export function isGameOver(word, guesses, wrongWordGuesses = 0) {
+  return isWon(word, guesses) || isLost(word, guesses, wrongWordGuesses);
 }
 
 // Example: "CAT" with only "A" guessed gives "_ A _".
@@ -71,4 +71,16 @@ export function validateWord(input, words, oldWord = "") {
     return { error: "That word is already in the list." };
   }
   return { word };
+}
+
+// A correct word reveals all its letters; a wrong word costs one life.
+export function guessWord(word, guesses, wrongWordGuesses, guess) {
+  if (isGameOver(word, guesses, wrongWordGuesses)) {
+    return { guesses, wrongWordGuesses };
+  }
+  const upperWord = word.toUpperCase();
+  if (guess.toUpperCase() === upperWord) {
+    return { guesses: [...new Set([...guesses, ...upperWord])], wrongWordGuesses };
+  }
+  return { guesses, wrongWordGuesses: wrongWordGuesses + 1 };
 }

@@ -1,6 +1,12 @@
 export const MAX_HIGHSCORES = 9;
 export const HIGHSCORE_STORAGE_KEY = "hangman-highscores";
 export const WORDS_STORAGE_KEY = "hangman-words";
+export const SOLVED_STORAGE_KEY = "hangman-solved-words";
+export const SAMPLE_HIGHSCORES = [
+  { name: "ANN", score: 210 },
+  { name: "BOB", score: 140 },
+  { name: "SAM", score: 70 },
+];
 
 function isHighscore(entry) {
   return (
@@ -29,7 +35,7 @@ function readList(storage, key) {
 }
 
 export function getHighscores(storage) {
-  const scores = readList(storage, HIGHSCORE_STORAGE_KEY) ?? [];
+  const scores = readList(storage, HIGHSCORE_STORAGE_KEY) ?? SAMPLE_HIGHSCORES;
   return sortHighscores(scores.filter(isHighscore));
 }
 
@@ -52,4 +58,12 @@ export function addHighscore(name, score, storage) {
   const highscores = sortHighscores([...getHighscores(storage), entry]);
   storage.setItem(HIGHSCORE_STORAGE_KEY, JSON.stringify(highscores));
   return highscores;
+}
+export function getSolvedWords(storage) {
+  const words = readList(storage, SOLVED_STORAGE_KEY) ?? [];
+  return words.filter((word) => typeof word === "string" && /^[A-Z]+$/.test(word));
+}
+
+export function saveSolvedWords(words, storage) {
+  storage.setItem(SOLVED_STORAGE_KEY, JSON.stringify(words));
 }
